@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta http-equiv="Content-type" content="text/html;charset=UTF-8">
+        <title>AudioMoth Localise</title>
+        <link rel="icon" type="image/png" href="assets/favicon.png">
+        <link rel="stylesheet" href="css/external/bootstrap.min.css">
+        <link rel="stylesheet" href="css/external/bootstrap-slider.css">
+        <link rel="stylesheet" href="css/external/leaflet.css">
+        <link rel="stylesheet" href="css/loadingAnimation.css">
+        <link rel="stylesheet" href="css/index.css">
+        <script src="scripts/external/jspdf.umd.min.js"></script>
+        <script src="scripts/external/FreeSans-normal.js"></script>
+        <script src="scripts/external/complex.min.js"></script>
+        <script src="scripts/external/jquery-3.6.0.slim.min.js"></script>
+        <script src="scripts/external/bootstrap.bundle.min.js"></script>
+        <script src="scripts/external/bootstrap-slider.min.js"></script>
+        <script src="scripts/external/leaflet.js"></script>
+    </head>
+    <body class="body-no-select" style="font-size: 10pt;">
+        <div class="container-fluid" style="padding: 11px; margin-left: 0px; margin-right: 0px; overflow-x: hidden;">
+
+            <!-- Title -->
+
+            <div class="row justify-content-md-center">
+                <div class="col total-width">
+                    <h3 style="margin-bottom: 5px; display: inline-block;">AudioMoth Localise</h3>
+                </div>
+            </div>
+
+            <!-- File selection description -->
+
+            <div id="file-selection-title-div" class="row justify-content-md-center" style="margin-top: 0px;">
+                <div class="col total-width">
+                    <span id="file-selection-title-span">Select an AudioMoth WAV file to begin localising</span>
+                    <span id="browser-error-span" style="color: rgb(52, 93, 164); display: none;">Switch to Google Chrome or Microsoft Edge to load recordings.</span>
+                    <span id="browser-error-span-app" style="color: rgb(52, 93, 164); display: none;">Switch to Google Chrome or Microsoft Edge to load recordings.</span>
+                </div>
+            </div>
+
+            <div class="row justify-content-md-center">
+
+                <div class="col plot-width">
+
+                    <div class="row" style="margin-top: 10px;">
+
+                        <div class="col" style="text-align: left; padding-right: 0px; padding-left: 0px;">
+                            <button class="btn btn-secondary nav-button" id="settings-modal-button" style="margin-right: 5px;">
+                                <img id="gear-icon" class="button-icon" src="./assets/gear.svg" alt="Bootstrap">
+                            </button>
+
+                            <button class="btn btn-success nav-button" id="home-button" disabled>
+                                <img class="button-icon" src="./assets/house.svg" alt="Bootstrap">
+                            </button>
+                            <button class="btn btn-primary nav-button" id="zoom-in-button" disabled>
+                                <img class="button-icon" src="./assets/zoom-in.svg" alt="Bootstrap">
+                            </button>
+                            <button class="btn btn-primary nav-button" id="zoom-out-button" disabled>
+                                <img class="button-icon" src="./assets/zoom-out.svg" alt="Bootstrap">
+                            </button>
+                        </div>
+
+                        <div class="col" style="text-align: right; padding-right: 18px;">
+
+                            <button class="btn btn-success nav-button" id="play-button" disabled style="margin-left: 0px;">
+                                <img id="play-icon" class="button-icon" src="./assets/play.svg" alt="Bootstrap">
+                                <img id='stop-icon' class="button-icon" src="./assets/stop.svg" alt="Bootstrap" style="display: none;">
+                            </button>
+
+                            <select class="custom-select" id="playback-speed-select" style="vertical-align: middle; width: 120px; height: 35px; font-size: 10pt;">
+                                <option id="playback-speed-option-2" value="2">Speed: &times;2</option>
+                                <option id="playback-speed-option-1" value="1" selected="selected">Speed: &times;1</option>
+                                <option id="playback-speed-option-1-2" value="0.5">Speed: &divide;2</option>
+                                <option id="playback-speed-option-1-4" value="0.25">Speed: &divide;4</option>
+                                <option id="playback-speed-option-1-8" value="0.125">Speed: &divide;8</option>
+                                <option id="playback-speed-option-1-16" value="0.0625">Speed: &divide;16</option>
+                            </select>
+
+                            <select class="custom-select" id="volume-select" style="vertical-align: middle; width: 120px; height: 35px; font-size: 10pt; margin-right: 5px;">
+                                <option id="volume-option-1-2" value="0.5">Volume: &divide;2</option>
+                                <option id="volume-option-1" value="1" selected="selected">Volume: &times;1</option>
+                                <option id="volume-option-2" value="2">Volume: &times;2</option>
+                                <option id="volume-option-4" value="4">Volume: &times;4</option>
+                                <option id="volume-option-8" value="8">Volume: &times;8</option>
+                                <option id="volume-option-16" value="16">Volume: &times;16</option>
+                            </select>
+
+                            <button class="btn btn-secondary nav-button" id="pan-left-button" style="display: inline-flex; align-items: center;" disabled>
+                                <img class="button-icon" src="./assets/chevron-left.svg" alt="Bootstrap" id="pan-left-icon">
+                                <img class="button-icon" src="./assets/chevron-double-left.svg" alt="Bootstrap" id="pan-double-left-icon" style="display: none;">
+                            </button>
+                            <button class="btn btn-secondary nav-button" id="pan-right-button" style="display: inline-flex; align-items: center;" disabled>
+                                <img class="button-icon" src="./assets/chevron-right.svg" alt="Bootstrap" id="pan-right-icon">
+                                <img class="button-icon" src="./assets/chevron-double-right.svg" alt="Bootstrap" id="pan-double-right-icon" style="display: none;">
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="col control-width control-margin" style="padding-left: 0px; padding-right: 0px;">
+
+                    <!-- Tabs navigation -->
+                    <ul class="nav nav-tabs" id="ui-tabs" role="tablist">
+                        <li class="nav-item">
+                            <a class="nav-link active" id="recordings-tab" data-toggle="tab" href="#recordings-tab-content" role="tab" aria-controls="recordings-tab-content" aria-selected="true">Recordings</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" id="localise-tab" data-toggle="tab" href="#localise-tab-content" role="tab" aria-controls="localise-tab-content" aria-selected="false">Localise</a>
+                        </li>
+                    </ul>
+                </div>
+
+            </div>
+
+
+            <div class="row justify-content-md-center">
+                <div class="col plot-width" id="main-column0">
+
+                    <!-- Spectrogram plot -->
+                    <div class="row" style="margin-top: 10px; height: 275px; text-align: center;">
+                        <span style="text-align: center; width: 748px; margin-left: 45px; height: 20px;">Spectrogram</span>
+                        <div class="wrapper" style="width: 793px; height: 255px;">
+                            <svg class="label-canvas" id="spectrogram-label-svg" width="45" height="255" style="padding: 0%;"></svg>
+                            <canvas class="plot-canvas" id="spectrogram-canvas" width="748" height="255" style="padding: 0%;"></canvas>
+                            <canvas class="plot-canvas" id="spectrogram-threshold-canvas" width="748" height="255"></canvas>
+                            <canvas class="plot-canvas" id="spectrogram-playback-canvas" width="748" height="255"></canvas>
+                            <svg class="plot-canvas" id="spectrogram-loading-svg" width="750" height="255"></svg>
+                            <svg class="plot-canvas" id="spectrogram-border-svg" width="748" height="255" style="padding: 0%;"></svg>
+                            <canvas class="plot-canvas" id="spectrogram-localise-window-canvas" width="748" height="255"></canvas>
+                            <!-- Drag canvas must be on top or it's not draggable -->
+                            <canvas class="plot-canvas" id="spectrogram-drag-canvas" width="748" height="255"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Time axis -->
+                    <div class="row" style="margin-top: 0%; text-align: center;">
+                        <svg id="time-axis-label-svg" width="810" height="20" style="padding: 0%; margin-left: 0px;"></svg>
+                    </div>
+
+                    <!-- Time axis heading -->
+                    <div class="row" style="margin-top: 0%; text-align: center;">
+                        <svg id="time-axis-heading-svg" width="780" height="20" style="padding: 0%; margin-left: 30px;"></svg>
+                    </div>
+
+                    <div class="row" style="margin-top: 10px; height: 325px; text-align: center;">
+                        <div id="map-div" style="width: 795px; height: 100%; display: flex; justify-content: center; align-items: center;"></div>
+                    </div>
+
+                </div>
+
+                <div class="col control-width control-margin" style="padding: 0px;" id="main-column1">
+
+                    <div id="ui-div" style="width: 100%; height: 100%;">
+
+                        <!-- Tabs content -->
+                        <div class="tab-content" id="ui-tab-content">
+                            <!-- Recordings tab content -->
+                            <div class="tab-pane fade show active" id="recordings-tab-content" role="tabpanel" aria-labelledby="recordings-tab">
+
+                                <!-- Sample rate selection -->
+
+                                <div id="sample-rate-holder" style="border: #cdcdcd thin solid; width: 100%; margin-top: 10px; display: none;">
+                                    <div class="row" style="margin-top: 8px;">
+                                        <div class="col-12">
+                                            <div style="margin-left: 5px; margin-right: 4px">
+                                                <table class="table" style="margin-bottom: 8px;">
+                                                    <tr class="settings-text" style="font-size: 12px;" title="Sample rate used when making recordings.">
+                                                        <td align="center" style="padding: 0px; padding-left: 0px;"></td>
+                                                        <td align="center" style="padding: 0px; padding-left: 0px;" name="sample-rate-label">8</td>
+                                                        <td align="center" style="padding: 0px; padding-left: 0px;" name="sample-rate-label">16</td>
+                                                        <td align="center" style="padding: 0px; padding-left: 0px;" name="sample-rate-label">32</td>
+                                                        <td align="center" style="padding: 0px; padding-left: 0px;" name="sample-rate-label">48</td>
+                                                        <td align="center" style="padding: 0px; padding-left: 0px;" name="sample-rate-label">96</td>
+                                                        <td align="center" style="padding: 0px; padding-left: 0px;" name="sample-rate-label">192</td>
+                                                        <td align="center" style="padding: 0px; padding-left: 0px;" name="sample-rate-label">250</td>
+                                                        <td align="center" style="padding: 0px; padding-left: 0px;" name="sample-rate-label">384</td>
+                                                    </tr>
+                                                    <tr class="settings-text" title="Sample rate used when making recordings.">
+                                                        <td align="left" style="padding-top: 0px; padding-bottom: 0px;">Sample rate (kHz):</td>
+                                                        <td align="center" style="padding-top: 0px; padding-bottom: 0px">
+                                                            <input class="settings-inputs" type="radio" value="0" name="sample-rate-radio">
+                                                        </td>
+                                                        <td align="center" style="padding-top: 0px; padding-bottom: 0px">
+                                                            <input class="settings-inputs" type="radio" value="1" name="sample-rate-radio">
+                                                        </td>
+                                                        <td align="center" style="padding-top: 0px; padding-bottom: 0px">
+                                                            <input class="settings-inputs" type="radio" value="2" name="sample-rate-radio">
+                                                        </td>
+                                                        <td align="center" style="padding-top: 0px; padding-bottom: 0px">
+                                                            <input class="settings-inputs" type="radio" value="3" name="sample-rate-radio">
+                                                        </td>
+                                                        <td align="center" style="padding-top: 0px; padding-bottom: 0px">
+                                                            <input class="settings-inputs" type="radio" value="4" name="sample-rate-radio">
+                                                        </td>
+                                                        <td align="center" style="padding-top: 0px; padding-bottom: 0px">
+                                                            <input class="settings-inputs" type="radio" value="5" name="sample-rate-radio" checked>
+                                                        </td>
+                                                        <td align="center" style="padding-top: 0px; padding-bottom: 0px">
+                                                            <input class="settings-inputs" type="radio" value="6" name="sample-rate-radio">
+                                                        </td>
+                                                        <td align="center" style="padding-top: 0px; padding-bottom: 0px">
+                                                            <input class="settings-inputs" type="radio" value="7" name="sample-rate-radio">
+                                                        </td>
+                                                    </tr>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div id="disabled-sample-rate-holder" style="border: #cdcdcd thin solid; width: 100%; margin-top: 10px;">
+                                    <div class="row" style="margin-top: 8px;">
+                                        <div class="col-12">
+                                            <div style="margin-left: 5px; margin-right: 4px">
+                                                <table class="table" style="margin-bottom: 8px;">
+                                                    <tr class="settings-text grey" style="font-size: 12px;" title="Sample rate used when making recordings.">
+                                                        <td align="center" style="padding: 0px; padding-left: 0px;"></td>
+                                                        <td align="center" style="padding: 0px; padding-left: 0px;">8</td>
+                                                        <td align="center" style="padding: 0px; padding-left: 0px;">16</td>
+                                                        <td align="center" style="padding: 0px; padding-left: 0px;">32</td>
+                                                        <td align="center" style="padding: 0px; padding-left: 0px;">48</td>
+                                                        <td align="center" style="padding: 0px; padding-left: 0px;">96</td>
+                                                        <td align="center" style="padding: 0px; padding-left: 0px;">192</td>
+                                                        <td align="center" style="padding: 0px; padding-left: 0px;">250</td>
+                                                        <td align="center" style="padding: 0px; padding-left: 0px;">384</td>
+                                                    </tr>
+                                                    <tr class="settings-text grey" title="Sample rate used when making recordings.">
+                                                        <td align="left" style="padding-top: 0px; padding-bottom: 0px;">Sample rate (kHz):</td>
+                                                        <td align="center" style="padding-top: 0px; padding-bottom: 0px">
+                                                            <input class="settings-inputs" type="radio" value="0" name="disabled-sample-rate-radio" disabled>
+                                                        </td>
+                                                        <td align="center" style="padding-top: 0px; padding-bottom: 0px">
+                                                            <input class="settings-inputs" type="radio" value="1" name="disabled-sample-rate-radio" disabled>
+                                                        </td>
+                                                        <td align="center" style="padding-top: 0px; padding-bottom: 0px">
+                                                            <input class="settings-inputs" type="radio" value="2" name="disabled-sample-rate-radio" disabled>
+                                                        </td>
+                                                        <td align="center" style="padding-top: 0px; padding-bottom: 0px">
+                                                            <input class="settings-inputs" type="radio" value="3" name="disabled-sample-rate-radio" disabled>
+                                                        </td>
+                                                        <td align="center" style="padding-top: 0px; padding-bottom: 0px">
+                                                            <input class="settings-inputs" type="radio" value="4" name="disabled-sample-rate-radio" disabled>
+                                                        </td>
+                                                        <td align="center" style="padding-top: 0px; padding-bottom: 0px">
+                                                            <input class="settings-inputs" type="radio" value="5" name="disabled-sample-rate-radio" disabled>
+                                                        </td>
+                                                        <td align="center" style="padding-top: 0px; padding-bottom: 0px">
+                                                            <input class="settings-inputs" type="radio" value="6" name="disabled-sample-rate-radio" disabled>
+                                                        </td>
+                                                        <td align="center" style="padding-top: 0px; padding-bottom: 0px">
+                                                            <input class="settings-inputs" type="radio" value="7" name="disabled-sample-rate-radio" disabled>
+                                                        </td>
+                                                    </tr>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div style="border: #cdcdcd thin solid; padding: 10px; margin-top: 10px;">
+                                    <div class="col total-width" style="margin-bottom: 10px;">
+                                        <button class="btn btn-primary" id="file-button" style="vertical-align: middle; width: 110px;">Select File</button>
+                                        <button class="btn btn-primary" id="disabled-file-button" style="vertical-align: middle; width: 110px; margin-bottom: 10px; display: none;" disabled>Select File</button>
+                                        <span id="file-span" style="margin-left: 10px; vertical-align: middle; display: none;"></span>
+                                        <span id="slice-reselect-span" style="margin-left: 2px; vertical-align: middle; display: none;">(<a href="#" id="slice-reselect-link">00:00:00 - 00:00:00</a>)</span>
+                                        <a href="#" id="file-information-link" style="margin-left: 10px; vertical-align: middle; display: none;" data-toggle="modal" data-target="#information-modal">Show file information</a>
+                                        <a href="#" id="file-information-link" style="margin-left: 10px; vertical-align: middle; display: none;">Show file information</a>
+                                        <span class="loading" id="loading-span" style="margin-left: 10px; vertical-align: middle;">Loading</span>
+                                        <span id="resampled-span" style="color: blue; vertical-align: middle; margin-left: 10px; display: none;"></span>
+                                        <span id="error-span" style="color: red; vertical-align: middle; margin-left: 10px; display: none;"></span>
+                                    </div>
+
+                                    <div style="height: 515px; overflow-y: scroll; border: 1px solid #cdcdcd; padding: 10px; overflow-x: hidden;">
+                                        <div class="row align-items-center" style="margin-bottom: 10px; display: flex; align-items: center; display: none;" id="recording-row-template">
+                                            <div class="col" style="padding-top: 0px; padding-bottom: 0px; padding-right: 0px; display: flex; align-items: center;">
+                                                <input type="checkbox" class="recording-checkbox" style="margin-right: 5px;">
+                                                <a href="#" class="recording-link" style="margin: 0; text-decoration: underline;">recording.wav</a>
+                                            </div>
+                                            <div class="col-md-auto" style="padding: 0px; padding-right: 10px; display: flex; align-items: center;">
+                                                <div class="coord-lat-input" latlon="lat"></div>
+                                                <div class="coord-lon-input" latlon="lon"></div>
+                                            </div>
+                                            <div class="col-md-auto" style="display: flex; align-items: center; padding-left: 0; padding-right: 12px;">
+                                                <button class="btn btn-success recording-location-button" style="font-size: smaller;">
+                                                    <img src="./assets/geo-alt.svg" alt="Location" style="width: 16px; height: 16px;">
+                                                </button>
+                                                <button class="btn btn-danger recording-delete-button" style="margin-left: 5px; font-size: smaller;">
+                                                    <img src="./assets/trash.svg" alt="Delete" style="width: 16px; height: 16px;">
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Settings tab content -->
+                            <div class="tab-pane fade" id="localise-tab-content" role="tabpanel" aria-labelledby="settings-tab">
+                                <!-- Filter section -->
+                                <div id="filter-holder" class="row">
+                                    <div class="col-12" style="margin-top: 8px;">
+                                        <div style="border: #cdcdcd thin solid; width: 100%;">
+                                        
+                                            <div class="row" style="margin-top: 8px;">
+                                                <div class="col-12">
+                                                    <div style="margin-left: 5px; margin-right: 4px">
+                                                        <table class="table" style="margin-bottom: 4px;" title="Type of filter." id="filter-type-table">
+                                                            <tr class="settings-text" style="font-size: 12px;">
+                                                                <td align="center" style="padding: 0px"></td>
+                                                                <td align="center" style="padding: 0px"></td>
+                                                                <td align="center" style="padding: 0px"></td>
+                                                                <td align="center" style="padding: 0px"></td>
+                                                                <td align="center" style="padding: 0px"></td>
+                                                                <td align="center" style="padding: 0px" name="filter-radio-label">None</td>                
+                                                                <td align="center" style="padding: 0px" name="filter-radio-label">Low</td>                
+                                                                <td align="center" style="padding: 0px" name="filter-radio-label">Band</td>
+                                                                <td align="center" style="padding: 0px" name="filter-radio-label">High</td>
+                                                            </tr>
+                                                            <tr class="settings-text">
+                                                                <td align="left" style="padding-top: 0px; padding-bottom: 0px;" id="filter-type-label">Filter type:</td>
+                                                                <td align="center" style="padding-top: 0px; padding-bottom: 0px"></td>
+                                                                <td align="center" style="padding-top: 0px; padding-bottom: 0px"></td>
+                                                                <td align="center" style="padding-top: 0px; padding-bottom: 0px"></td>
+                                                                <td align="center" style="padding-top: 0px; padding-bottom: 0px"></td>
+                                                                <td align="center" style="padding-top: 0px; padding-bottom: 0px">
+                                                                    <input type="radio" value="3" name="filter-radio" checked>
+                                                                </td>                        
+                                                                <td align="center" style="padding-top: 0px; padding-bottom: 0px">
+                                                                    <input type="radio" value="0" name="filter-radio">
+                                                                </td>
+                                                                <td align="center" style="padding-top: 0px; padding-bottom: 0px">
+                                                                    <input type="radio" value="1" name="filter-radio">
+                                                                </td>
+                                                                <td align="center" style="padding-top: 0px; padding-bottom: 0px">
+                                                                    <input type="radio" value="2" name="filter-radio">
+                                                                </td>   
+                                                            </tr>
+                                                        </table>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        
+                                            <!-- Disabled filter -->
+                                            <div class="row grey" id="disabled-row" style="margin-top: 8px; margin-bottom: 8px; display: flex; align-items: center;">
+                                                <div class="col-2" style="text-align: left; padding-right: 0px;">
+                                                    <span class="settings-text" id="disabled-filter-min-label" style="margin-left: 16px; font-weight: bold;">0kHz</span>
+                                                </div>
+                                                <div id="disabled-filter-slider-holder" class="col-8 config-slider" title="The low and high cut-off frequencies of the disabled filter." style="padding-left: 0px; padding-right: 0px;">
+                                                    <input id="disabled-filter-slider" data-slider-id="disabled-filter-slider" type="text" class="span2" data-slider-value="0" style="width: 370px;">
+                                                </div>
+                                                <div class="col-2" style="text-align: right;">
+                                                    <span class="settings-text" id="disabled-filter-max-label" style="font-weight: bold; padding-right: 18px;">24kHz</span>
+                                                </div>
+                                            </div>
+                                        
+                                            <!-- High-pass filter -->
+                                            <div class="row" id="high-pass-row" style="margin-top: 8px; margin-bottom: 8px; display: none; align-items: center;">
+                                                <div class="col-2" style="text-align: left; padding-right: 0px;">
+                                                    <span class="settings-text" id="high-pass-min-label" style="margin-left: 16px; font-weight: bold;">0kHz</span>
+                                                </div>
+                                                <div id="high-pass-filter-slider-holder" class="col-8 config-slider" title="The cut-off frequency of the high-pass filter." style="padding-left: 0px; padding-right: 0px;">
+                                                    <input id="high-pass-filter-slider" data-slider-id="high-pass-filter-slider" type="text" class="span2" value="" data-slider-min="0" data-slider-max="24000" data-slider-step="100" data-slider-value="18000" data-slider-selection="after" style="width: 370px;">
+                                                </div>
+                                                <div class="col-2" style="text-align: right;">
+                                                    <span class="settings-text" id="high-pass-filter-max-label" style="font-weight: bold; padding-right: 18px;">24kHz</span>
+                                                </div>
+                                            </div>
+                                        
+                                            <!-- Low-pass filter -->
+                                            <div class="row" id="low-pass-row" style="margin-top: 8px; margin-bottom: 8px; display: none; align-items: center;">
+                                                <div class="col-2" style="text-align: left; padding-right: 0px;">
+                                                    <span class="settings-text" id="low-pass-filter-min-label" style="margin-left: 16px; font-weight: bold;">0kHz</span>
+                                                </div>
+                                                <div id="low-pass-filter-slider-holder" class="col-8 config-slider" title="The cut-off frequency of the low-pass filter." style="padding-left: 0px; padding-right: 0px;">
+                                                    <input id="low-pass-filter-slider" data-slider-id="low-pass-filter-slider" type="text" class="span2" value="" data-slider-min="0" data-slider-max="24000" data-slider-step="100" data-slider-value="6000" data-slider-selection="before" style="width: 370px;">
+                                                </div>
+                                                <div class="col-2" style="text-align: right;">
+                                                    <span class="settings-text" id="low-pass-filter-max-label" style="font-weight: bold; padding-right: 18px;">24kHz</span>
+                                                </div>
+                                            </div>
+                                        
+                                            <!-- Band-pass filter -->
+                                            <div class="row" id="band-pass-row" style="margin-top: 8px; margin-bottom: 8px; display: none; align-items: center;">
+                                                <div class="col-2" style="text-align: left; padding-right: 0px;">
+                                                    <span class="settings-text" id="band-pass-filter-min-label" style="margin-left: 16px; font-weight: bold;">0kHz</span>
+                                                </div>
+                                                <div id="band-pass-filter-slider-holder" class="col-8 config-slider" title="The low and high cut-off frequencies of the band-pass filter." style="padding-left: 0px; padding-right: 0px;">
+                                                    <input id="band-pass-filter-slider" data-slider-id="band-pass-filter-slider" type="text" class="span2" value="" data-slider-min="0" data-slider-max="24000" data-slider-step="100" data-slider-value="[6000,18000]" data-slider-selection="before" style="width: 370px;">
+                                                </div>
+                                                <div class="col-2" style="text-align: right;">
+                                                    <span class="settings-text" id="band-pass-filter-max-label" style="font-weight: bold; padding-right: 18px;">24kHz</span>
+                                                </div>
+                                            </div>
+                                        
+                                            <div class="row" style="margin-top: 8px;">
+                                                <div class="col-12" style="margin-left: 16px;">
+                                                    <label class="settings-text" id="filter-label" style="width: 100%; resize:none; text-align: left; font-weight: normal;">Recordings will not be filtered.</label>
+                                                </div>
+                                            </div>
+                                        
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Window size section -->
+                                <div style="border: #cdcdcd thin solid; padding: 10px; margin-top: 10px; padding: 0;">
+                                    
+                                    <div class="row" style="margin-bottom: 0px; padding-left: 15px; padding-right: 15px; padding-top: 10px;">
+                                        <div class="col">
+                                            <div>Window size:</div>
+                                        </div>
+                                    </div>
+
+                                    <div class="row" id="window-size-row" style="margin-top: 10px; margin-bottom: 10px; align-items: center;">
+                                        <div class="col-2" style="text-align: left; padding-right: 0px;">
+                                            <span class="settings-text" style="margin-left: 16px; font-weight: bold;">1s</span>
+                                        </div>
+                                        <div id="window-size-slider-holder" class="col-8 config-slider" style="padding-left: 0px; padding-right: 0px;">
+                                            <input id="window-size-slider" type="text" class="span2" value="" style="width: 370px;"
+                                                data-slider-id="window-size-slider"
+                                                data-slider-min="1"
+                                                data-slider-max="60"
+                                                data-slider-step="1"
+                                                data-slider-value="30"
+                                                data-slider-selection="before"
+                                            >
+                                        </div>
+                                        <div class="col-2" style="text-align: right;">
+                                            <span class="settings-text" style="font-weight: bold; padding-right: 18px;">60s</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="row" style="margin-bottom: 10px; padding-left: 15px; padding-right: 15px;">
+                                        <div class="col">
+                                            <div>A window size of <span id="window-size-span">1 second</span> will be used.</div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Speed of Sound section -->
+                                <div style="border: #cdcdcd thin solid; padding: 10px; margin-top: 10px; padding: 0;">
+
+                                    <div class="row" style="margin-bottom: 8px; padding-left: 15px; padding-right: 15px; padding-top: 10px;">
+                                        <div class="col">
+                                            <div>Humidity:</div>
+                                        </div>
+                                        <div class="col" style="text-align: right;">
+                                            <span id="humidity-span">89</span>%
+                                        </div>
+                                    </div>
+
+                                    <div class="row" id="humidity-row" style="margin-top: 10px; margin-bottom: 10px; align-items: center;">
+                                        <div class="col-2" style="text-align: left; padding-right: 0px;">
+                                            <span class="settings-text" style="margin-left: 16px; font-weight: bold;">0%</span>
+                                        </div>
+                                        <div id="humidity-slider-holder" class="col-8 config-slider" style="padding-left: 0px; padding-right: 0px;">
+                                            <input id="humidity-slider" data-slider-id="humidity-slider" type="text" class="span2" value="" data-slider-min="0" data-slider-max="100" data-slider-step="1" data-slider-value="89" data-slider-selection="before" style="width: 370px;">
+                                        </div>
+                                        <div class="col-2" style="text-align: right;">
+                                            <span class="settings-text" style="font-weight: bold; padding-right: 18px;">100%</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="row" style="margin-bottom: 8px; padding-left: 15px; padding-right: 15px;">
+                                        <div class="col">
+                                            <label for="temperature-input" style="margin-right: 5px;">Temperature:</label>
+                                        </div>
+                                        <div class="col" style="text-align: right;">
+                                            <input type="number" id="temperature-input" value="20" style="width: 50px; text-align: right;"> °C
+                                        </div>
+                                    </div>
+
+                                    <div class="row" style="margin-bottom: 10px; padding-left: 15px; padding-right: 15px;">
+                                        <div class="col">
+                                            <div>A speed of sound of <span id="speed-of-sound-span">344.32</span> m/s will be used.</div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Base frequency section -->
+                                <div style="border: #cdcdcd thin solid; padding: 10px; margin-top: 10px; padding: 0;">
+
+                                    <div class="row" style="margin-bottom: 0px; padding-left: 15px; padding-right: 15px; padding-top: 10px; padding-bottom: 10px;">
+                                        <div class="col">
+                                            <div style="display: flex; align-items: center; height: 100%;">
+                                                <label for="base-frequency-input" style="margin-right: 5px; margin-bottom: 0px;">Base frequency:</label>
+                                            </div>
+                                        </div>
+                                        <div class="col" style="text-align: right;">
+                                            <input type="number" id="base-frequency-input" value="600" style="width: 50px; text-align: right;"> Hz
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="row justify-content-md-center" style="margin-top: 10px;">
+                <div class="col plot-width" style="padding: 0px;">
+                    <div class="wrapper" style="width: 793px;">
+                        <div class="row">
+
+                            <div class="col-1" style="padding-right: 0; text-align: right;">
+                                
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+                <div class="col control-width control-margin" style="padding-left: 0px;"></div>
+            </div>
+
+            <div class="modal fade" id="settings-modal" tabindex="-1" role="dialog" aria-labelledby="settingsModalLabel" aria-hidden="true">
+                <div class="modal-dialog" role="document">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                        <h5 class="modal-title" id="settingsModalLabel">Settings</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                        </div>
+                        <div class="modal-body">
+                            <input type="checkbox" id="settings-file-time-checkbox" style="vertical-align: middle;">
+                            <label for="settings-file-time-checkbox" id="settings-file-time-label" style="margin-bottom: 0;">Display real time on x axis</label>
+                            <br>
+                            <hr>
+                            <label for="settings-monochrome-select" id="settings-monochrome-label" style="margin-right: 5px; margin-top: 3px;">Colour palette:</label>
+                            <select id="settings-monochrome-select">
+                                <option value="0">Default</option>
+                                <option value="1">Monochrome</option>
+                                <option value="2">Inverse monochrome</option>
+                            </select>
+                            <br>
+                            <input type="checkbox" id="settings-dynamic-colours-checkbox" style="vertical-align: middle;">
+                            <label for="settings-dynamic-colours-checkbox" id="settings-dynamic-colours-label" style="margin-bottom: 0;">Use dynamic spectrogram colouring</label>
+                        </div>
+                        <div class="modal-footer">
+                            <button id="settings-cancel-button" type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                            <button id="settings-apply-button" type="button" class="btn btn-success">Apply</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal fade" id="information-modal" tabindex="-1" role="dialog" aria-labelledby="commentModalLabel" aria-hidden="true">
+                <div class="modal-dialog" role="document" id="information-modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                        <h5 class="modal-title" id="commentModalLabel">File Information</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close" id="information-modal-close-button">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                        </div>
+                        <div class="modal-body" id="comment-text">
+                            <span id="artist-span" style="margin-bottom: 5px; float: left; clear: left; font-weight: bold;">AudioMoth</span>
+                            <span id="comment-span" style="float: left; clear: left; margin-bottom: 10px;">-</span>
+                            <div id="guano-holder" style="float: left; clear: left;"></div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-primary" id="information-download-button">Download</button>
+                            <button type="button" class="btn btn-primary" id="information-clipboard-button">Copy to Clipboard</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal fade" id="slice-modal" tabindex="-1" role="dialog" aria-labelledby="slice-modal-label" aria-hidden="true">
+                <div class="modal-dialog" role="document" style="max-width: 820px;">
+
+                    <!-- Loading UI -->
+
+                    <div class="modal-content" id="slice-loading-content">
+                        <div class="modal-header">
+                        <h5 class="modal-title">Select part of chosen file</h5>
+                        </div>
+                        <div class="modal-body">
+                            File length exceeds 60 seconds. Loading interval selection.
+                        </div>
+
+                        <div class="modal-body" id="slice-text" style="padding: 0px; height: 210px;">
+                            <div class="wrapper" style="width: 100%; height: 170px;">
+                                <svg class="slice-canvas" id="slice-loading-border-svg" width="720" height="170" style="padding: 0%;"></svg>
+                                <svg class="slice-canvas" id="slice-loading-SVG" width="720" height="170" style="padding: 0%; z-index: 1;"></svg>
+                                <svg class="slice-canvas" id="slice-loading-fill-SVG" width="720" height="170" style="padding: 0%; z-index: 0;"></svg>
+                            </div>
+
+                        </div>
+
+                        <div class="modal-body" style="padding-left: 0px; padding-right: 0px;">
+                            <div class="row">
+                                <div class="col-6">
+                                    <button type="button" class="btn btn-secondary" style="margin-left: 50px;" disabled><</button>
+                                    <button type="button" class="btn btn-secondary" style="margin-right: 5px;" disabled>></button>
+                                </div>
+                                <div class="col-6" style="text-align: right;">
+                                    <button type="button" class="btn btn-secondary" style="margin-left: 5px;" disabled><</button>
+                                    <button type="button" class="btn btn-secondary" style="margin-right: 50px;" disabled>></button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" id="slice-loading-cancel-button">Cancel</button>
+                            <button type="button" class="btn btn-primary" disabled>Select</button>
+                        </div>
+                    </div>
+
+                    <!-- Preview UI -->
+
+                    <div class="modal-content" style="display: none;" id="slice-content">
+                        <div class="modal-header">
+                        <h5 class="modal-title" id="slice-modal-label">Select part of chosen file</h5>
+                        </div>
+                        <div class="modal-body">
+                            File length exceeds 60 seconds. Select a 60 second interval.
+                        </div>
+                        <div class="modal-body" id="slice-text" style="padding: 0px;">
+
+                            <div class="wrapper" style="width: 100%; height: 170px;">
+                                <canvas class="slice-canvas" id="slice-canvas" width="720" height="170" style="padding: 0%;"></canvas>
+                                <svg class="slice-canvas" id="slice-border-svg" width="720" height="170" style="padding: 0%;"></svg>
+                                <canvas class="slice-canvas" id="slice-hover-canvas" width="720" height="170" style="padding: 0%;"></canvas>
+                                <canvas class="slice-canvas" id="slice-selection-canvas" width="720" height="170" style="padding: 0%;"></canvas>
+                            </div>
+
+                            <div class="wrapper" style="width: 100%; height: 20px;">
+                                <!-- Time axis -->
+                                <div class="row" style="margin-top: 0%; text-align: center;">
+                                    <svg class="slice-axis" id="slice-time-axis-svg" width="760px" height="20px"></svg>
+                                </div>
+
+                            </div>
+
+                            <div class="wrapper" style="width: 100%; height: 20px;">
+                                <!-- Time axis heading -->
+                                <div class="row" style="margin-top: 0%; text-align: center;">
+                                    <svg class="slice-axis" id="slice-time-axis-label-svg" width="760px" height="20px"></svg>
+                                </div>
+                            </div>
+
+                        </div>
+                        <div class="modal-body" style="padding-left: 0px; padding-right: 0px;">
+                            <div class="row">
+                                <div class="col-6">
+                                    <button type="button" class="btn btn-secondary" id="slice-selection-left-button" style="margin-left: 50px;" disabled><</button>
+                                    <button type="button" class="btn btn-secondary" id="slice-selection-right-button" style="margin-right: 5px;">></button>
+                                    <span id="slice-selection-span">00:00:00 - 00:01:00</span>
+                                </div>
+                                <div class="col-6" style="text-align: right;">
+                                    <span id="slice-page-span">Page 1 of 1</span>
+                                    <button type="button" class="btn btn-secondary" id="slice-page-left-button" style="margin-left: 5px;" disabled><</button>
+                                    <button type="button" class="btn btn-secondary" id="slice-page-right-button" style="margin-right: 50px;" disabled>></button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" id="slice-close-button">Cancel</button>
+                            <button type="button" class="btn btn-primary" id="slice-select-button">Select</button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="modal fade" id="resize-modal" tabindex="-1" aria-labelledby="resize-modal-label" aria-hidden="true">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="resize-modal-label">Window Size Warning</h5>
+                            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                        <div class="modal-body">
+                            The current window isn't wide enough to display the columns side by side. Please resize the window.
+                        </div>
+                        <div class="modal-footer">
+                            <div style="display: flex; align-items: center; margin-right: 10px;">
+                                <input type="checkbox" id="resize-modal-dont-tell-again-checkbox">
+                                <label for="resize-modal-dont-tell-again-checkbox" style="margin-left: 5px; margin-bottom: 0px;">Don't show again</label>
+                            </div>
+                            <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal fade" id="unset-clock-modal" tabindex="-1" aria-labelledby="unset-clock-modal-label" aria-hidden="true">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="unset-clock-modal-label">Clock Warning</h5>
+                            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                        <div class="modal-body">
+                            <div style="margin-bottom: 5px;">The file you are trying to load was created using an AudioMoth which did not have have its clock set.</div>
+                            <div>In future, set the clock using either the AudioMoth Configuration App for MacOS, Windows, and Linux, or the AudioMoth App for Android and iOS.</div>
+                        </div>
+                        <div class="modal-footer">
+                            <div style="display: flex; align-items: center; margin-right: 10px;">
+                                <input type="checkbox" id="unset-clock-modal-dont-tell-again-checkbox">
+                                <label for="unset-clock-modal-dont-tell-again-checkbox" style="margin-left: 5px; margin-bottom: 0px;">Don't show again</label>
+                            </div>
+                            <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal fade" id="paste-modal" tabindex="-1" aria-labelledby="paste-modal-label" aria-hidden="true">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="paste-modal-label">Paste Warning</h5>
+                            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                        <div class="modal-body">
+                            <div style="margin-bottom: 5px;">The pasted information must be in the following format in order to automatically add co-ordinates to recordings:</div>
+                            <div><code>file_name,latitude,longitude</code></div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="logo-footer" class="row justify-content-md-center" style="margin-top: 35px; margin-bottom: 20px;">
+                <div class="col total-width" style="text-align: center;">
+                    <!-- TODO: Link to Github repo -->
+                    <a href="https://github.com/OpenAcousticDevices/"><img src="./assets/GitHub-Mark-32px.png"></a>
+                    <a href="https://openacousticdevices.info" style="margin-left: 5px;"><img src="./assets/icon.png"></a>
+                </div>
+            </div>
+
+        </div>
+    </body>
+    <script src="scripts/constants.js"></script>
+    <script src="scripts/labelBuilding.js"></script>
+    <script src="scripts/drawSVG.js"></script>
+    <script src="scripts/butterworth.js"></script>
+    <script src="scripts/resampler.js"></script>
+    <script src="scripts/wavReader.js"></script>
+    <script src="scripts/wavWriter.js"></script>
+    <script src="scripts/stft.js"></script>
+    <script src="scripts/spectrogram.js"></script>
+    <script src="scripts/waveform.js"></script>
+    <script src="scripts/wavPreviewer.js"></script>
+    <script src="scripts/playAudio.js"></script>
+    <script src="scripts/sliderControl.js"></script>
+    <script src="scripts/filtering.js"></script>
+    <script src="scripts/downsampler.js"></script>
+    <script src="scripts/coordinateInput.js"></script>
+    <script src="scripts/recordings.js"></script>
+    <script src="scripts/settings.js"></script>
+    <script src="scripts/map.js"></script>
+    <script src="scripts/index.js"></script>
+</html>
